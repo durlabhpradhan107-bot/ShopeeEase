@@ -1,0 +1,131 @@
+
+import {
+  FiShoppingCart,
+  FiTrash2,
+  FiPlus,
+  FiMinus,
+  FiArrowLeft,
+} from "react-icons/fi";
+
+export default function Cart({
+  cart,
+  setCart,
+  setPage,
+}) {
+  const updateQuantity = (id, change) => {
+    setCart((currentCart) =>
+      currentCart
+        .map((item) =>
+          item.id === id
+            ? { ...item, quantity: item.quantity + change }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const removeItem = (id) => {
+    setCart((currentCart) =>
+      currentCart.filter((item) => item.id !== id)
+    );
+  };
+
+  const total = cart.reduce(
+    (sum, item) => sum + Number(item.price) * item.quantity,
+    0
+  );
+
+  return (
+    <section className="cart-page">
+      <div className="shop-banner">
+        <span className="section-label">YOUR SHOPPING BAG</span>
+        <h1>Shopping Cart</h1>
+        <p>Review your items before checkout.</p>
+      </div>
+
+      {cart.length === 0 ? (
+        <div className="empty-state">
+          <FiShoppingCart />
+          <h3>Your cart is empty</h3>
+          <p>Looks like you haven't added anything yet.</p>
+          <button className="add-product-btn" onClick={() => setPage("shop")}>
+            Continue Shopping
+          </button>
+        </div>
+      ) : (
+        <div className="cart-layout">
+          <div className="cart-items">
+            {cart.map((item) => (
+              <div className="cart-item" key={item.id}>
+                <img
+                  src={item.image_url}
+                  alt={item.name}
+                  onError={(e) => {
+                    e.currentTarget.src =
+                      "https://placehold.co/150x150?text=No+Image";
+                  }}
+                />
+
+                <div className="cart-item-info">
+                  <h3>{item.name}</h3>
+                  <p>{item.category}</p>
+                  <strong>₹{Number(item.price).toLocaleString("en-IN")}</strong>
+                </div>
+
+                <div className="quantity-control">
+                  <button onClick={() => updateQuantity(item.id, -1)}>
+                    <FiMinus />
+                  </button>
+                  <span>{item.quantity}</span>
+                  <button onClick={() => updateQuantity(item.id, 1)}>
+                    <FiPlus />
+                  </button>
+                </div>
+
+                <button
+                  className="remove-cart-btn"
+                  onClick={() => removeItem(item.id)}
+                  title="Remove item"
+                >
+                  <FiTrash2 />
+                </button>
+              </div>
+            ))}
+
+            <button className="continue-shopping" onClick={() => setPage("shop")}>
+              <FiArrowLeft /> Continue Shopping
+            </button>
+          </div>
+
+          <aside className="cart-summary">
+            <h2>Order Summary</h2>
+            <div>
+              <span>Items</span>
+              <strong>{cart.reduce((sum, item) => sum + item.quantity, 0)}</strong>
+            </div>
+            <div>
+              <span>Subtotal</span>
+              <strong>₹{total.toLocaleString("en-IN")}</strong>
+            </div>
+            <div>
+              <span>Delivery</span>
+              <strong>Free</strong>
+            </div>
+            <hr />
+            <div className="cart-total">
+              <span>Total</span>
+              <strong>₹{total.toLocaleString("en-IN")}</strong>
+            </div>
+            <button
+              className="checkout-btn"
+              onClick={() => alert("Checkout will be added in the next step.")}
+            >
+              Proceed to Checkout
+            </button>
+            <p className="secure-note">Secure shopping at ShopeeEase</p>
+          </aside>
+        </div>
+      )}
+    </section>
+  );
+}
