@@ -8,12 +8,20 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 # Load environment variables
 load_dotenv(BASE_DIR / ".env")
+# ENVIRONMENT SWITCH ('local' or 'server')
+APP_ENV = os.getenv('APP_ENV', 'server' if os.getenv('RENDER') else 'local')
+IS_SERVER = APP_ENV.lower() == 'server'
+
 # SECURITY
-SECRET_KEY = 'django-insecure-change-this-key-for-production'
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-this-key-for-production')
 
-DEBUG = True
+DEBUG = not IS_SERVER
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = (
+    ['shopeeease.onrender.com', '.onrender.com', 'localhost', '127.0.0.1']
+    if IS_SERVER
+    else ['localhost', '127.0.0.1']
+)
 
 
 # APPLICATIONS
@@ -49,7 +57,22 @@ MIDDLEWARE = [
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "https://shopeeease.onrender.com",
+    "https://shopee-ease.vercel.app",
 ]
+
+FRONTEND_URL = os.getenv('FRONTEND_URL')
+if FRONTEND_URL:
+    CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://shopeeease.onrender.com",
+    "https://shopee-ease.vercel.app",
+]
+if FRONTEND_URL:
+    CSRF_TRUSTED_ORIGINS.append(FRONTEND_URL)
 
 
 # URL CONFIGURATION
@@ -87,6 +110,12 @@ DATABASES = {
         'PORT': os.getenv('DB_PORT'),
     }
 }
+
+if os.getenv('DB_SSL', '').lower() == 'true':
+    import certifi
+    DATABASES['default']['OPTIONS'] = {
+        'ssl': {'ca': certifi.where()},
+    }
 
 
 # PASSWORD VALIDATION

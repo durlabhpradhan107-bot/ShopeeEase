@@ -1,7 +1,15 @@
 import axios from "axios";
 
+// Switch between "server" and "local"
+const ENV = import.meta.env.VITE_API_ENV || "server";
+
+const API_URLS = {
+  local: "http://127.0.0.1:8000/api/",
+  server: "https://shopeeease.onrender.com/api/",
+};
+
 const API = axios.create({
-  baseURL: "http://127.0.0.1:8000/api/",
+  baseURL: import.meta.env.VITE_API_URL || API_URLS[ENV],
 });
 
 export const getProducts = () => API.get("products/");
