@@ -2,6 +2,7 @@
 Django settings for ShopeeEase project.
 """
 from pathlib import Path
+from datetime import timedelta
 import os
 from dotenv import load_dotenv
 
@@ -33,9 +34,13 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
+    'accounts',
     'store',
 ]
+
+AUTH_USER_MODEL = 'accounts.CustomUser'
 
 
 # MIDDLEWARE
@@ -54,6 +59,7 @@ MIDDLEWARE = [
 
 
 # CORS SETTINGS
+CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
@@ -155,3 +161,50 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # DEFAULT PRIMARY KEY
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# DJANGO REST FRAMEWORK
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'admin_login': '5/minute',
+        'password_reset': '3/minute',
+    },
+}
+
+if IS_SERVER:
+    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = (
+        'rest_framework.renderers.JSONRenderer',
+    )
+
+
+# SECURITY HEADERS & PRODUCTION HTTPS HARDENING
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'same-origin'
+
+if IS_SERVER:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
+
+# SIMPLE JWT
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+    'AUTH_COOKIE': 'refresh_token',
+    'AUTH_COOKIE_SECURE': os.getenv('JWT_COOKIE_SECURE', str(not DEBUG)).lower() == 'true',
+    # Use 'Lax' in local DEBUG for localhost<->127.0.0.1; 'Strict' (or 'None' for cross-domain Vercel) in production
+    'AUTH_COOKIE_SAMESITE': os.getenv('JWT_COOKIE_SAMESITE', 'Lax' if DEBUG else 'Strict'),
+}

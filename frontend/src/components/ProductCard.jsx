@@ -5,6 +5,7 @@ import {
   FiShoppingCart,
   FiTag,
 } from "react-icons/fi";
+import Can from "./Can";
 
 export default function ProductCard({
   product,
@@ -46,21 +47,25 @@ export default function ProductCard({
             <FiShoppingCart /> Add to Cart
           </button>
 
-          <button
-            className="edit-btn"
-            onClick={() => onEdit(product)}
-            title="Edit product"
-          >
-            <FiEdit2 />
-          </button>
+          <Can perform="store.change_product">
+            <button
+              className="edit-btn"
+              onClick={() => onEdit(product)}
+              title="Edit product"
+            >
+              <FiEdit2 />
+            </button>
+          </Can>
 
-          <button
-            className="delete-btn"
-            onClick={() => onDelete(product.id)}
-            title="Delete product"
-          >
-            <FiTrash2 />
-          </button>
+          <Can perform="store.delete_product">
+            <button
+              className="delete-btn"
+              onClick={() => onDelete(product.id)}
+              title="Delete product"
+            >
+              <FiTrash2 />
+            </button>
+          </Can>
         </div>
       </div>
     </article>

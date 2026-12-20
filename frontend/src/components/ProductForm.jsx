@@ -1,11 +1,12 @@
 
 import { useEffect, useState } from "react";
 import { FiX, FiImage } from "react-icons/fi";
+import { PRODUCT_CATEGORIES } from "../constants/categories";
 
 const emptyForm = {
   name: "",
   price: "",
-  category: "Electronics",
+  category: PRODUCT_CATEGORIES[0],
   description: "",
   image_url: "",
 };
@@ -22,7 +23,7 @@ export default function ProductForm({
       setForm({
         name: editingProduct.name || "",
         price: editingProduct.price || "",
-        category: editingProduct.category || "Electronics",
+        category: editingProduct.category || PRODUCT_CATEGORIES[0],
         description: editingProduct.description || "",
         image_url: editingProduct.image_url || "",
       });
@@ -98,13 +99,11 @@ export default function ProductForm({
                 value={form.category}
                 onChange={handleChange}
               >
-                <option>Electronics</option>
-                <option>Fashion</option>
-                <option>Home & Living</option>
-                <option>Beauty</option>
-                <option>Sports</option>
-                <option>Books</option>
-                <option>Other</option>
+                {PRODUCT_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

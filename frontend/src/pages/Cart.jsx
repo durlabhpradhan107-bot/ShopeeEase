@@ -5,12 +5,16 @@ import {
   FiPlus,
   FiMinus,
   FiArrowLeft,
+  FiHeart,
+  FiZap,
 } from "react-icons/fi";
 
 export default function Cart({
   cart,
   setCart,
   setPage,
+  onMoveToWishlist,
+  onBuyNow,
 }) {
   const updateQuantity = (id, change) => {
     setCart((currentCart) =>
@@ -82,13 +86,31 @@ export default function Cart({
                   </button>
                 </div>
 
-                <button
-                  className="remove-cart-btn"
-                  onClick={() => removeItem(item.id)}
-                  title="Remove item"
-                >
-                  <FiTrash2 />
-                </button>
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                  <button
+                    className="btn btn-sm btn-success d-flex align-items-center gap-1"
+                    onClick={() => onBuyNow([item], "cart")}
+                    title="Buy this item now"
+                  >
+                    <FiZap /> Buy Now
+                  </button>
+
+                  <button
+                    className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
+                    onClick={() => onMoveToWishlist(item)}
+                    title="Move to Wishlist"
+                  >
+                    <FiHeart /> Move to Wishlist
+                  </button>
+
+                  <button
+                    className="remove-cart-btn"
+                    onClick={() => removeItem(item.id)}
+                    title="Remove item"
+                  >
+                    <FiTrash2 />
+                  </button>
+                </div>
               </div>
             ))}
 
@@ -118,9 +140,9 @@ export default function Cart({
             </div>
             <button
               className="checkout-btn"
-              onClick={() => alert("Checkout will be added in the next step.")}
+              onClick={() => onBuyNow(cart, "cart")}
             >
-              Proceed to Checkout
+              Buy All Now
             </button>
             <p className="secure-note">Secure shopping at ShopeeEase</p>
           </aside>

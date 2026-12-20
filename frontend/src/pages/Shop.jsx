@@ -1,6 +1,7 @@
 
 import { FiPlus, FiPackage } from "react-icons/fi";
 import ProductCard from "../components/ProductCard";
+import Can from "../components/Can";
 
 export default function Shop({
   products,
@@ -41,9 +42,11 @@ export default function Shop({
           <p>{filteredProducts.length} products available</p>
         </div>
 
-        <button className="add-product-btn" onClick={onAddProduct}>
-          <FiPlus /> Add Product
-        </button>
+        <Can perform="store.add_product">
+          <button className="add-product-btn" onClick={onAddProduct}>
+            <FiPlus /> Add Product
+          </button>
+        </Can>
       </div>
 
       <div className="category-list">
@@ -63,9 +66,11 @@ export default function Shop({
           <FiPackage />
           <h3>No products found</h3>
           <p>Try another search or add a new product.</p>
-          <button className="add-product-btn" onClick={onAddProduct}>
-            <FiPlus /> Add Product
-          </button>
+          <Can perform="store.add_product">
+            <button className="add-product-btn" onClick={onAddProduct}>
+              <FiPlus /> Add Product
+            </button>
+          </Can>
         </div>
       ) : (
         <div className="product-grid">

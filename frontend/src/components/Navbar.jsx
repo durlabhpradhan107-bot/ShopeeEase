@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   FiShoppingBag,
   FiSearch,
@@ -16,8 +17,10 @@ export default function Navbar({
   search,
   setSearch,
   cartCount,
+  wishlistCount = 0,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const routerNavigate = useNavigate();
 
   const navigate = (newPage) => {
     setPage(newPage);
@@ -54,14 +57,25 @@ export default function Navbar({
         </div>
 
         <div className="navbar-actions">
-          <button className="nav-action" title="Wishlist">
-            <FiHeart />
+          <button
+            className="nav-action"
+            title="Wishlist"
+            onClick={() => navigate("wishlist")}
+          >
+            <span className="cart-icon">
+              <FiHeart />
+              <span className="cart-count">{wishlistCount}</span>
+            </span>
             <span>Wishlist</span>
           </button>
 
-          <button className="nav-action" title="Account">
+          <button
+            className="nav-action"
+            title="Admin Panel"
+            onClick={() => routerNavigate("/admin")}
+          >
             <FiUser />
-            <span>Account</span>
+            <span>Admin</span>
           </button>
 
           <button className="nav-action" onClick={() => navigate("cart")}>

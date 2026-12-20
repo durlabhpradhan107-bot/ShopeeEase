@@ -5,9 +5,29 @@ import {
   FiShield,
   FiHeadphones,
   FiRefreshCw,
+  FiZap,
+  FiSmartphone,
+  FiShoppingBag,
+  FiHome,
+  FiHeart,
+  FiAward,
+  FiBookOpen,
+  FiGrid,
 } from "react-icons/fi";
+import { PRODUCT_CATEGORIES } from "../constants/categories";
 
-export default function Home({ products, setPage, onAddToCart }) {
+const CATEGORY_ICONS = {
+  Electrical: <FiZap />,
+  Mobile: <FiSmartphone />,
+  Fashion: <FiShoppingBag />,
+  "Home & Living": <FiHome />,
+  Beauty: <FiHeart />,
+  Sports: <FiAward />,
+  Books: <FiBookOpen />,
+  Other: <FiGrid />,
+};
+
+export default function Home({ products, setPage, setCategory, onAddToCart }) {
   const featuredProducts = products.slice(0, 4);
 
   return (
@@ -62,6 +82,44 @@ export default function Home({ products, setPage, onAddToCart }) {
       </section>
 
       <section className="home-products">
+        <div className="section-heading">
+          <div>
+            <span className="section-label">BROWSE BY SECTION</span>
+            <h2>Shop by Category</h2>
+            <p>Explore our curated product sections.</p>
+          </div>
+        </div>
+
+        <div className="row g-3 mb-5">
+          {PRODUCT_CATEGORIES.map((cat) => {
+            const count = products.filter((p) => p.category === cat).length;
+            return (
+              <div className="col-6 col-md-3" key={cat}>
+                <button
+                  type="button"
+                  className="card w-100 h-100 border-0 shadow-sm text-start p-3 bg-white"
+                  onClick={() => {
+                    if (setCategory) setCategory(cat);
+                    setPage("shop");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                >
+                  <div className="d-flex align-items-center justify-content-between mb-2">
+                    <span className="fs-4 text-primary">
+                      {CATEGORY_ICONS[cat] || <FiGrid />}
+                    </span>
+                    <span className="badge bg-light text-dark">
+                      {count} {count === 1 ? "item" : "items"}
+                    </span>
+                  </div>
+                  <strong className="d-block text-dark">{cat}</strong>
+                  <small className="text-muted">Browse {cat}</small>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
         <div className="section-heading">
           <div>
             <span className="section-label">HANDPICKED FOR YOU</span>

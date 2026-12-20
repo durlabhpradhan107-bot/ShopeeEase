@@ -1,5 +1,6 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Route, Routes } from "react-router-dom";
 import {
   getProducts,
   addProduct,
@@ -10,16 +11,36 @@ import {
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProductForm from "./components/ProductForm";
+import ProtectedRoute from "./components/ProtectedRoute";
+import ToastList from "./components/ToastList";
+import CheckoutModal from "./components/CheckoutModal";
+import ProductDetailModal from "./components/ProductDetailModal";
 
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
 import Cart from "./pages/Cart";
+import Wishlist from "./pages/Wishlist";
+import { PRODUCT_CATEGORIES } from "./constants/categories";
+import AdminLogin from "./pages/AdminLogin";
+import AdminLogout from "./pages/AdminLogout";
+import AdminDashboard from "./pages/AdminDashboard";
+import Forbidden403 from "./pages/Forbidden403";
 
 import "./App.css";
 
+const loadStored = (key) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function App() {
   const [products, setProducts] = useState([]);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => loadStored("shopeease_cart"));
+  const [wishlist, setWishlist] = useState(() => loadStored("shopeease_wishlist"));
   const [page, setPage] = useState("home");
 
   const [search, setSearch] = useState("");
@@ -27,9 +48,32 @@ export default function App() {
 
   const [showForm, setShowForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [checkoutData, setCheckoutData] = useState(null);
+  const [toasts, setToasts] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const showToast = useCallback((message, type = "success") => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3200);
+  }, []);
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("shopeease_cart", JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    localStorage.setItem("shopeease_wishlist", JSON.stringify(wishlist));
+  }, [wishlist]);
 
   const fetchProducts = async () => {
     try {
@@ -52,10 +96,10 @@ export default function App() {
   }, []);
 
   const categories = useMemo(() => {
-    return [
-      "All",
-      ...new Set(products.map((product) => product.category)),
-    ];
+    const extraCategories = products
+      .map((product) => product.category)
+      .filter((cat) => cat && !PRODUCT_CATEGORIES.includes(cat));
+    return ["All", ...PRODUCT_CATEGORIES, ...new Set(extraCategories)];
   }, [products]);
 
   const cartCount = cart.reduce(
@@ -80,17 +124,72 @@ export default function App() {
       return [...currentCart, { ...product, quantity: 1 }];
     });
 
-    alert("Product added to cart!");
+    showToast(`"${product.name}" added to cart!`, "success");
+  };
+
+  const handleMoveToWishlist = (product) => {
+    setWishlist((current) => {
+      if (current.some((item) => item.id === product.id)) {
+        return current;
+      }
+      return [...current, product];
+    });
+    setCart((current) => current.filter((item) => item.id !== product.id));
+    showToast(`"${product.name}" moved to wishlist!`, "info");
+  };
+
+  const handleMoveWishlistToCart = (product) => {
+    setCart((currentCart) => {
+      const existing = currentCart.find((item) => item.id === product.id);
+      if (existing) {
+        return currentCart.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...currentCart, { ...product, quantity: 1 }];
+    });
+    setWishlist((current) => current.filter((item) => item.id !== product.id));
+    showToast(`"${product.name}" moved to cart!`, "success");
+  };
+
+  const handleRemoveFromWishlist = (id) => {
+    setWishlist((current) => current.filter((item) => item.id !== id));
+    showToast("Removed from wishlist.", "info");
+  };
+
+  const handleBuyNow = (itemsToBuy, source = "cart") => {
+    if (!itemsToBuy || itemsToBuy.length === 0) return;
+    setCheckoutData({ items: itemsToBuy, source });
+  };
+
+  const handleConfirmOrder = ({ customerName, paymentMethod, totalAmount }) => {
+    if (!checkoutData) return;
+    const { items, source } = checkoutData;
+    const purchasedIds = new Set(items.map((item) => item.id));
+
+    if (source === "cart") {
+      setCart((current) => current.filter((item) => !purchasedIds.has(item.id)));
+    } else if (source === "wishlist") {
+      setWishlist((current) => current.filter((item) => !purchasedIds.has(item.id)));
+    }
+
+    setCheckoutData(null);
+    showToast(
+      `Order confirmed for ${customerName} (${paymentMethod}) — ₹${totalAmount.toLocaleString("en-IN")}!`,
+      "success"
+    );
   };
 
   const handleSave = async (formData) => {
     try {
       if (editingProduct) {
         await updateProduct(editingProduct.id, formData);
-        alert("Product updated successfully!");
+        showToast("Product updated successfully!", "success");
       } else {
         await addProduct(formData);
-        alert("Product added successfully!");
+        showToast("Product added successfully!", "success");
       }
 
       setShowForm(false);
@@ -98,7 +197,15 @@ export default function App() {
 
       await fetchProducts();
     } catch (err) {
-      alert("Unable to save product. Please check your details.");
+      const status = err.response?.status;
+      if (status === 401) {
+        showToast("Please sign in as an admin at /admin/login to save products.", "error");
+      } else if (status === 403) {
+        showToast("Access denied: you do not have permission to save products.", "error");
+      } else {
+        const detail = err.response?.data?.detail;
+        showToast(detail || "Unable to save product. Please check your details.", "error");
+      }
     }
   };
 
@@ -122,9 +229,16 @@ export default function App() {
       );
 
       await fetchProducts();
-      alert("Product deleted successfully!");
+      showToast("Product deleted successfully!", "info");
     } catch (err) {
-      alert("Unable to delete product.");
+      const status = err.response?.status;
+      if (status === 401) {
+        showToast("Please sign in as an admin at /admin/login to delete products.", "error");
+      } else if (status === 403) {
+        showToast("Access denied: you do not have permission to delete products.", "error");
+      } else {
+        showToast("Unable to delete product.", "error");
+      }
     }
   };
 
@@ -138,7 +252,7 @@ export default function App() {
     setShowForm(true);
   };
 
-  return (
+  const storefront = (
     <div className="app">
       <Navbar
         page={page}
@@ -146,6 +260,7 @@ export default function App() {
         search={search}
         setSearch={setSearch}
         cartCount={cartCount}
+        wishlistCount={wishlist.length}
       />
 
       <main className="main-content">
@@ -168,7 +283,9 @@ export default function App() {
               <Home
                 products={products}
                 setPage={setPage}
+                setCategory={setCategory}
                 onAddToCart={handleAddToCart}
+                onSelectProduct={setSelectedProduct}
               />
             )}
 
@@ -183,6 +300,7 @@ export default function App() {
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onAddToCart={handleAddToCart}
+                onSelectProduct={setSelectedProduct}
               />
             )}
 
@@ -191,6 +309,18 @@ export default function App() {
                 cart={cart}
                 setCart={setCart}
                 setPage={setPage}
+                onMoveToWishlist={handleMoveToWishlist}
+                onBuyNow={handleBuyNow}
+              />
+            )}
+
+            {page === "wishlist" && (
+              <Wishlist
+                wishlist={wishlist}
+                onMoveToCart={handleMoveWishlistToCart}
+                onRemoveFromWishlist={handleRemoveFromWishlist}
+                onBuyNow={handleBuyNow}
+                setPage={setPage}
               />
             )}
           </>
@@ -198,6 +328,30 @@ export default function App() {
       </main>
 
       <Footer setPage={setPage} />
+    </div>
+  );
+
+  return (
+    <>
+      <Routes>
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/logout" element={<AdminLogout />} />
+        <Route path="/admin/403-forbidden" element={<Forbidden403 />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminDashboard
+                products={products}
+                onAddProduct={openAddForm}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={storefront} />
+      </Routes>
 
       {showForm && (
         <ProductForm
@@ -206,6 +360,21 @@ export default function App() {
           editingProduct={editingProduct}
         />
       )}
-    </div>
+
+      <ProductDetailModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onAddToCart={handleAddToCart}
+        onBuyNow={handleBuyNow}
+      />
+
+      <CheckoutModal
+        items={checkoutData?.items}
+        onClose={() => setCheckoutData(null)}
+        onConfirmOrder={handleConfirmOrder}
+      />
+
+      <ToastList toasts={toasts} onDismiss={dismissToast} />
+    </>
   );
 }
