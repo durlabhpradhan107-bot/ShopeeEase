@@ -67,6 +67,11 @@ CORS_ALLOWED_ORIGINS = [
     "https://shopee-ease.vercel.app",
 ]
 
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^http://(localhost|127\.0\.0\.1):\d+$",
+    r"^https://.*\.vercel\.app$",
+]
+
 FRONTEND_URL = os.getenv('FRONTEND_URL')
 if FRONTEND_URL:
     CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)

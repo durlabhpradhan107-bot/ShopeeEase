@@ -13,6 +13,7 @@ export default function Shop({
   onEdit,
   onDelete,
   onAddToCart,
+  onSelectProduct,
 }) {
   const filteredProducts = products.filter((product) => {
     const searchText = search.toLowerCase();
@@ -81,6 +82,7 @@ export default function Shop({
               onEdit={onEdit}
               onDelete={onDelete}
               onAddToCart={onAddToCart}
+              onSelectProduct={onSelectProduct}
             />
           ))}
         </div>

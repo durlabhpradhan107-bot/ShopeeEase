@@ -27,7 +27,7 @@ const CATEGORY_ICONS = {
   Other: <FiGrid />,
 };
 
-export default function Home({ products, setPage, setCategory, onAddToCart }) {
+export default function Home({ products, setPage, setCategory, onAddToCart, onSelectProduct }) {
   const featuredProducts = products.slice(0, 4);
 
   return (
@@ -141,7 +141,11 @@ export default function Home({ products, setPage, setCategory, onAddToCart }) {
           <div className="product-grid">
             {featuredProducts.map((product) => (
               <div className="home-product" key={product.id}>
-                <div className="home-product-image">
+                <div
+                  className="home-product-image"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => onSelectProduct && onSelectProduct(product)}
+                >
                   <img
                     src={product.image_url}
                     alt={product.name}
@@ -153,7 +157,12 @@ export default function Home({ products, setPage, setCategory, onAddToCart }) {
                 </div>
                 <div className="home-product-info">
                   <span>{product.category}</span>
-                  <h3>{product.name}</h3>
+                  <h3
+                    style={{ cursor: "pointer" }}
+                    onClick={() => onSelectProduct && onSelectProduct(product)}
+                  >
+                    {product.name}
+                  </h3>
                   <strong>
                     ₹{Number(product.price).toLocaleString("en-IN")}
                   </strong>

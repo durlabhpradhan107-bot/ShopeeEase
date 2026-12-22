@@ -85,7 +85,12 @@ export default function App() {
 
       setProducts(Array.isArray(data) ? data : data.results || []);
     } catch (err) {
-      setError("Unable to connect to Django. Please check your backend server.");
+      console.error("Failed to fetch products:", err);
+      const target = err.config?.baseURL || "backend";
+      const detail = err.response
+        ? `Server responded with ${err.response.status}`
+        : err.message || "Network / CORS error";
+      setError(`Unable to connect to Django at ${target} (${detail}). Please check your backend server.`);
     } finally {
       setLoading(false);
     }

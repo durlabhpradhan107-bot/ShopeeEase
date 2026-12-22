@@ -12,10 +12,15 @@ export default function ProductCard({
   onEdit,
   onDelete,
   onAddToCart,
+  onSelectProduct,
 }) {
   return (
     <article className="product-card">
-      <div className="product-image">
+      <div
+        className="product-image"
+        style={{ cursor: "pointer" }}
+        onClick={() => onSelectProduct && onSelectProduct(product)}
+      >
         <img
           src={product.image_url}
           alt={product.name}
@@ -30,7 +35,12 @@ export default function ProductCard({
       </div>
 
       <div className="product-info">
-        <h3>{product.name}</h3>
+        <h3
+          style={{ cursor: "pointer" }}
+          onClick={() => onSelectProduct && onSelectProduct(product)}
+        >
+          {product.name}
+        </h3>
         <p>{product.description}</p>
 
         <div className="product-bottom">

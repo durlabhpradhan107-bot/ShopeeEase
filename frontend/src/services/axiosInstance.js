@@ -4,7 +4,7 @@ import axios from "axios";
 const ENV = import.meta.env.VITE_API_ENV || (import.meta.env.DEV ? "local" : "server");
 
 const API_URLS = {
-  local: "http://127.0.0.1:8000/api/",
+  local: "/api/",
   server: "https://shopeeease.onrender.com/api/",
 };
 
