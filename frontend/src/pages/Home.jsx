@@ -16,15 +16,55 @@ import {
 } from "react-icons/fi";
 import { PRODUCT_CATEGORIES } from "../constants/categories";
 
-const CATEGORY_ICONS = {
-  Electrical: <FiZap />,
-  Mobile: <FiSmartphone />,
-  Fashion: <FiShoppingBag />,
-  "Home & Living": <FiHome />,
-  Beauty: <FiHeart />,
-  Sports: <FiAward />,
-  Books: <FiBookOpen />,
-  Other: <FiGrid />,
+const CATEGORY_META = {
+  Electrical: {
+    icon: <FiZap />,
+    tagline: "Gadgets & appliances",
+    accent: "#d97706",
+    bg: "#fef3c7",
+  },
+  Mobile: {
+    icon: <FiSmartphone />,
+    tagline: "Phones & accessories",
+    accent: "#2563eb",
+    bg: "#dbeafe",
+  },
+  Fashion: {
+    icon: <FiShoppingBag />,
+    tagline: "Apparel & trends",
+    accent: "#e11d48",
+    bg: "#ffe4e6",
+  },
+  "Home & Living": {
+    icon: <FiHome />,
+    tagline: "Decor & essentials",
+    accent: "#059669",
+    bg: "#d1fae5",
+  },
+  Beauty: {
+    icon: <FiHeart />,
+    tagline: "Skincare & glow",
+    accent: "#9333ea",
+    bg: "#f3e8ff",
+  },
+  Sports: {
+    icon: <FiAward />,
+    tagline: "Gear & fitness",
+    accent: "#ea580c",
+    bg: "#ffedd5",
+  },
+  Books: {
+    icon: <FiBookOpen />,
+    tagline: "Reads & knowledge",
+    accent: "#0284c7",
+    bg: "#e0f2fe",
+  },
+  Other: {
+    icon: <FiGrid />,
+    tagline: "More great finds",
+    accent: "#475569",
+    bg: "#f1f5f9",
+  },
 };
 
 export default function Home({ products, setPage, setCategory, onAddToCart, onSelectProduct }) {
@@ -88,34 +128,53 @@ export default function Home({ products, setPage, setCategory, onAddToCart, onSe
             <h2>Shop by Category</h2>
             <p>Explore our curated product sections.</p>
           </div>
+
+          <button
+            className="text-link"
+            onClick={() => {
+              if (setCategory) setCategory("All");
+              setPage("shop");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            Browse All <FiArrowRight />
+          </button>
         </div>
 
-        <div className="row g-3 mb-5">
+        <div className="category-grid">
           {PRODUCT_CATEGORIES.map((cat) => {
             const count = products.filter((p) => p.category === cat).length;
+            const meta = CATEGORY_META[cat] || CATEGORY_META.Other;
             return (
-              <div className="col-6 col-md-3" key={cat}>
-                <button
-                  type="button"
-                  className="card w-100 h-100 border-0 shadow-sm text-start p-3 bg-white"
-                  onClick={() => {
-                    if (setCategory) setCategory(cat);
-                    setPage("shop");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                >
-                  <div className="d-flex align-items-center justify-content-between mb-2">
-                    <span className="fs-4 text-primary">
-                      {CATEGORY_ICONS[cat] || <FiGrid />}
-                    </span>
-                    <span className="badge bg-light text-dark">
-                      {count} {count === 1 ? "item" : "items"}
-                    </span>
-                  </div>
-                  <strong className="d-block text-dark">{cat}</strong>
-                  <small className="text-muted">Browse {cat}</small>
-                </button>
-              </div>
+              <button
+                type="button"
+                key={cat}
+                className="category-card"
+                style={{
+                  "--cat-accent": meta.accent,
+                  "--cat-bg": meta.bg,
+                }}
+                onClick={() => {
+                  if (setCategory) setCategory(cat);
+                  setPage("shop");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                <div className="category-card-top">
+                  <span className="category-icon">{meta.icon}</span>
+                  <span className="category-count">
+                    {count} {count === 1 ? "item" : "items"}
+                  </span>
+                </div>
+                <div className="category-card-body">
+                  <h3>{cat}</h3>
+                  <p>{meta.tagline}</p>
+                </div>
+                <div className="category-card-footer">
+                  <span>Explore</span>
+                  <FiArrowRight />
+                </div>
+              </button>
             );
           })}
         </div>
