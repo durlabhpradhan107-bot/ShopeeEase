@@ -1,0 +1,252 @@
+/* =================================
+   3D SCROLL CAROUSEL (GSAP)
+================================= */
+
+.p3d-section {
+  position: relative;
+  margin: 48px 0 64px;
+  padding: 48px 28px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 48%, #6d28d9 100%);
+  color: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(37, 99, 235, 0.28);
+}
+
+.p3d-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.p3d-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: #93c5fd;
+  margin-bottom: 6px;
+}
+
+.p3d-header h2 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: #ffffff;
+}
+
+.p3d-header p {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.p3d-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.p3d-nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.p3d-nav-btn:hover {
+  transform: scale(1.08);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.p3d-viewport {
+  perspective: 1400px;
+  overflow: hidden;
+  padding: 16px 0 24px;
+}
+
+.p3d-track {
+  display: flex;
+  gap: 24px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.p3d-card {
+  flex: 0 0 300px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.32);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.p3d-card:hover {
+  border-color: rgba(147, 197, 253, 0.8);
+  box-shadow: 0 26px 56px rgba(15, 23, 42, 0.45);
+}
+
+.p3d-card-image {
+  position: relative;
+  height: 200px;
+  background: rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.p3d-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.p3d-card:hover .p3d-card-image img {
+  transform: scale(1.06);
+}
+
+.p3d-discount {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.p3d-card-body {
+  padding: 18px;
+}
+
+.p3d-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+
+.p3d-card-body h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p3d-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.p3d-price-row strong {
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.p3d-price-old {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: line-through;
+}
+
+.p3d-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.p3d-btn-primary {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e40af;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.p3d-btn-primary:hover {
+  background: #eff6ff;
+}
+
+.p3d-btn-ghost {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p3d-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+  .p3d-viewport {
+    perspective: 950px;
+  }
+
+  .p3d-card {
+    flex: 0 0 260px;
+  }
+}
+
+/* Mobile: touch-friendly horizontal scroll without scroll hijacking */
+@media (max-width: 767px) {
+  .p3d-section {
+    padding: 30px 16px;
+    border-radius: 18px;
+  }
+
+  .p3d-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .p3d-header h2 {
+    font-size: 23px;
+  }
+
+  .p3d-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .p3d-card {
+    flex: 0 0 78%;
+    scroll-snap-align: center;
+  }
+}

@@ -1,0 +1,215 @@
+/* =================================
+   SHOPEEEASE GLASSMORPHISM SYSTEM
+   Blue · Purple · Cyan Frosted UI
+================================= */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 12px 36px rgba(37, 99, 235, 0.1),
+    0 2px 10px rgba(15, 23, 42, 0.04);
+  --glass-glow: 0 0 28px rgba(56, 189, 248, 0.25);
+}
+
+:root[data-theme="dark"] {
+  --glass-bg: rgba(17, 24, 39, 0.68);
+  --glass-bg-strong: rgba(17, 24, 39, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --glass-glow: 0 0 32px rgba(99, 102, 241, 0.25);
+}
+
+/* Ambient glowing gradient backdrop */
+body {
+  position: relative;
+  overflow-x: hidden;
+  background: radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.16), transparent 40%),
+    radial-gradient(circle at 90% 15%, rgba(139, 92, 246, 0.16), transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(37, 99, 235, 0.12), transparent 45%),
+    var(--background);
+  background-attachment: fixed;
+}
+
+:root[data-theme="dark"] body {
+  background: radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.22), transparent 40%),
+    radial-gradient(circle at 90% 15%, rgba(139, 92, 246, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.16), transparent 45%),
+    #070b14;
+  background-attachment: fixed;
+}
+
+/* Floating Glass Navbar */
+.site-header {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Frosted Glass Surfaces */
+.benefit-item,
+.category-card,
+.home-product,
+.product-card,
+.cart-item,
+.cart-summary,
+.empty-state,
+.product-modal,
+.admin-sidebar,
+.admin-topbar,
+.admin-kpi-card,
+.admin-panel-card {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow);
+}
+
+/* 3D Hover & Glow on Glass Product Cards */
+.product-card {
+  border-radius: 18px !important;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease !important;
+}
+
+.product-card:hover {
+  transform: translateY(-8px) rotateX(2deg) rotateY(-2deg) scale(1.015);
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  box-shadow: 0 20px 42px rgba(37, 99, 235, 0.18), var(--glass-glow);
+}
+
+.product-card .product-image img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card:hover .product-image img {
+  transform: scale(1.07) translateY(-4px);
+}
+
+.product-card-quickview {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  color: var(--text-dark);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.product-card:hover .product-card-quickview {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.product-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.product-price-original {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.product-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #f59e0b;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* Glass Hero */
+.hero.glass-hero {
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.92), rgba(37, 99, 235, 0.85) 50%, rgba(124, 58, 237, 0.88)) !important;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 24px 54px rgba(37, 99, 235, 0.25);
+}
+
+/* Interactive Product Carousel */
+.product-carousel-wrap {
+  position: relative;
+  margin-bottom: 52px;
+}
+
+.product-carousel-viewport {
+  overflow: hidden;
+  padding: 10px 4px 18px;
+}
+
+.product-carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(25% - 14px);
+  gap: 18px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-nav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  color: var(--text-dark);
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.carousel-nav-btn:hover {
+  transform: scale(1.08);
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* Drag & Drop Upload Zone */
+.dropzone-glass {
+  border: 2px dashed rgba(37, 99, 235, 0.4);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(37, 99, 235, 0.05);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dropzone-glass:hover,
+.dropzone-glass.is-dragging {
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+@media (max-width: 1024px) {
+  .product-carousel-track {
+    grid-auto-columns: calc(50% - 9px);
+  }
+}
+
+@media (max-width: 576px) {
+  .product-carousel-track {
+    grid-auto-columns: 100%;
+  }
+}

@@ -9,6 +9,8 @@ const emptyForm = {
   category: PRODUCT_CATEGORIES[0],
   description: "",
   image_url: "",
+  stock_quantity: 25,
+  discount_percent: 0,
 };
 
 export default function ProductForm({
@@ -26,6 +28,8 @@ export default function ProductForm({
         category: editingProduct.category || PRODUCT_CATEGORIES[0],
         description: editingProduct.description || "",
         image_url: editingProduct.image_url || "",
+        stock_quantity: editingProduct.stock_quantity ?? 25,
+        discount_percent: editingProduct.discount_percent ?? 0,
       });
     } else {
       setForm(emptyForm);
@@ -50,6 +54,8 @@ export default function ProductForm({
     onSubmit({
       ...form,
       price: Number(form.price).toFixed(2),
+      stock_quantity: Math.max(0, Number(form.stock_quantity || 0)),
+      discount_percent: Math.min(90, Math.max(0, Number(form.discount_percent || 0))),
     });
   };
 
@@ -105,6 +111,32 @@ export default function ProductForm({
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div>
+              <label>Stock Quantity</label>
+              <input
+                name="stock_quantity"
+                type="number"
+                min="0"
+                value={form.stock_quantity}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div>
+              <label>Discount (%)</label>
+              <input
+                name="discount_percent"
+                type="number"
+                min="0"
+                max="90"
+                value={form.discount_percent}
+                onChange={handleChange}
+              />
             </div>
           </div>
 

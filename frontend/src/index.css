@@ -22,6 +22,20 @@
   --danger: #dc2626;
 }
 
+:root[data-theme="dark"] {
+  color: #f1f5f9;
+  background: #0b1120;
+
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #1e3a8a;
+  --background: #0b1120;
+  --white: #111827;
+  --text-dark: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -35,6 +49,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background: var(--background);
+  color: var(--text-dark);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 button,

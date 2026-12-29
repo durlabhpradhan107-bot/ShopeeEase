@@ -27,6 +27,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import Forbidden403 from "./pages/Forbidden403";
 
 import "./App.css";
+import "./styles/glassmorphism.css";
 
 const loadStored = (key) => {
   try {
@@ -42,6 +43,14 @@ export default function App() {
   const [cart, setCart] = useState(() => loadStored("shopeease_cart"));
   const [wishlist, setWishlist] = useState(() => loadStored("shopeease_wishlist"));
   const [page, setPage] = useState("home");
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem("shopeease_theme");
+      return saved === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -74,6 +83,19 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("shopeease_wishlist", JSON.stringify(wishlist));
   }, [wishlist]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("shopeease_theme", theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }, []);
 
   const fetchProducts = async () => {
     try {
@@ -266,6 +288,8 @@ export default function App() {
         setSearch={setSearch}
         cartCount={cartCount}
         wishlistCount={wishlist.length}
+        theme={theme}
+        toggleTheme={toggleTheme}
       />
 
       <main className="main-content">
@@ -351,6 +375,9 @@ export default function App() {
                 onAddProduct={openAddForm}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onRefreshProducts={fetchProducts}
+                theme={theme}
+                toggleTheme={toggleTheme}
               />
             </ProtectedRoute>
           }

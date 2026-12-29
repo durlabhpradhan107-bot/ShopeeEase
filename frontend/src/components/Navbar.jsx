@@ -9,6 +9,8 @@ import {
   FiShoppingCart,
   FiMenu,
   FiX,
+  FiSun,
+  FiMoon,
 } from "react-icons/fi";
 
 export default function Navbar({
@@ -18,6 +20,8 @@ export default function Navbar({
   setSearch,
   cartCount,
   wishlistCount = 0,
+  theme = "light",
+  toggleTheme,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const routerNavigate = useNavigate();
@@ -84,6 +88,20 @@ export default function Navbar({
               <span className="cart-count">{cartCount}</span>
             </span>
             <span>Cart</span>
+          </button>
+
+          <button
+            type="button"
+            className={`nav-action theme-toggle ${theme === "dark" ? "is-dark" : ""}`}
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            <span className="theme-toggle-icon" aria-hidden="true">
+              <FiSun className="sun-icon" />
+              <FiMoon className="moon-icon" />
+            </span>
+            <span>{theme === "dark" ? "Light" : "Dark"}</span>
           </button>
         </div>
 

@@ -1,4 +1,5 @@
 
+import { motion } from "framer-motion";
 import {
   FiArrowRight,
   FiTruck,
@@ -15,6 +16,8 @@ import {
   FiGrid,
 } from "react-icons/fi";
 import { PRODUCT_CATEGORIES } from "../constants/categories";
+import ProductCarousel from "../components/ProductCarousel";
+import Product3DCarousel from "../components/Product3DCarousel";
 
 const CATEGORY_META = {
   Electrical: {
@@ -71,9 +74,18 @@ export default function Home({ products, setPage, setCategory, onAddToCart, onSe
   const featuredProducts = products.slice(0, 4);
 
   return (
-    <div>
-      <section className="hero">
-        <div className="hero-content">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.35 }}
+    >
+      <section className="hero glass-hero">
+        <motion.div
+          className="hero-content"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
           <span className="hero-label">WELCOME TO SHOPEEEASE</span>
           <h1>
             Everything you need,
@@ -83,15 +95,21 @@ export default function Home({ products, setPage, setCategory, onAddToCart, onSe
             Discover amazing products, enjoy great prices,
             and make everyday shopping easier.
           </p>
-          <button
+          <motion.button
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.97 }}
             className="hero-button"
             onClick={() => setPage("shop")}
           >
-            Explore Products <FiArrowRight />
-          </button>
-        </div>
+            Shop Now <FiArrowRight />
+          </motion.button>
+        </motion.div>
 
-        <div className="hero-visual">
+        <motion.div
+          className="hero-visual"
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        >
           <div className="hero-circle">
             <span>🛍️</span>
           </div>
@@ -99,7 +117,7 @@ export default function Home({ products, setPage, setCategory, onAddToCart, onSe
             <strong>Shop with ease!</strong>
             <small>Everything in one place.</small>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       <section className="benefits">
@@ -122,6 +140,21 @@ export default function Home({ products, setPage, setCategory, onAddToCart, onSe
       </section>
 
       <section className="home-products">
+        <ProductCarousel
+          label="TRENDING NOW"
+          title="Trending Products"
+          subtitle="Swipe or use arrows to explore top picks."
+          products={products.slice(0, 8)}
+          onAddToCart={onAddToCart}
+          onSelectProduct={onSelectProduct}
+        />
+
+        <Product3DCarousel
+          products={products.slice(0, 8)}
+          onAddToCart={onAddToCart}
+          onSelectProduct={onSelectProduct}
+        />
+
         <div className="section-heading">
           <div>
             <span className="section-label">BROWSE BY SECTION</span>
@@ -178,6 +211,21 @@ export default function Home({ products, setPage, setCategory, onAddToCart, onSe
             );
           })}
         </div>
+
+        <ProductCarousel
+          label="TRENDING NOW"
+          title="Trending Products"
+          subtitle="Swipe or use arrows to explore top picks."
+          products={products.slice(0, 8)}
+          onAddToCart={onAddToCart}
+          onSelectProduct={onSelectProduct}
+        />
+
+        <Product3DCarousel
+          products={products.slice(0, 8)}
+          onAddToCart={onAddToCart}
+          onSelectProduct={onSelectProduct}
+        />
 
         <div className="section-heading">
           <div>
@@ -246,6 +294,6 @@ export default function Home({ products, setPage, setCategory, onAddToCart, onSe
         </div>
         <div className="promo-emoji">🎁</div>
       </section>
-    </div>
+    </motion.div>
   );
 }
