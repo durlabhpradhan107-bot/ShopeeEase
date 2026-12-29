@@ -586,7 +586,8 @@ select:focus-visible {
 .home-product-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 8px;
 }
 
 .home-product-info {
@@ -766,7 +767,8 @@ select:focus-visible {
 .product-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 10px;
 }
 
 .category-badge {
